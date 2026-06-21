@@ -74,7 +74,7 @@ const STYLES = `
 
 export function App(): React.ReactElement {
   const [state, setState] = useState<GameState>(() => {
-    const st = createInitialGameState(performance.now);
+    const st = createInitialGameState(() => performance.now());
     return spawnArcher(st);
   });
   const stateRef = useRef(state);
@@ -113,27 +113,43 @@ export function App(): React.ReactElement {
         {state.characters.map((character) => {
           return (
             <div
+              key={character.id}
               className="archer"
               style={{
-                left: `${(character.x / WORLD_WIDTH) * 100}%`,
-                top: character.y,
+                left: `${(character.position.x / WORLD_WIDTH) * 100}%`,
+                backgroundColor: character.display.color,
+                top: character.position.y,
               }}
-              title="Archer"
-            />
+              title={`Archer (${character.health.currentHealth}/${character.health.maxHealth} HP)`}
+            >
+              <div className="monster-hp">
+                <div
+                  className="monster-hp-fill"
+                  style={{
+                    width: `${(character.health.currentHealth / character.health.maxHealth) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
           );
         })}
         {state.monsters.map((m) => (
           <div
             key={m.id}
             className="monster"
-            style={{ left: `${(m.x / WORLD_WIDTH) * 100}%`, top: m.y }}
+            style={{
+              left: `${(m.position.x / WORLD_WIDTH) * 100}%`,
+              top: m.position.y,
+            }}
             onClick={() => handleMonsterClick(m.id)}
-            title={`Monster (${m.hp}/${m.maxHp} HP)`}
+            title={`Monster (${m.health.currentHealth}/${m.health.maxHealth} HP)`}
           >
             <div className="monster-hp">
               <div
                 className="monster-hp-fill"
-                style={{ width: `${(m.hp / m.maxHp) * 100}%` }}
+                style={{
+                  width: `${(m.health.currentHealth / m.health.maxHealth) * 100}%`,
+                }}
               />
             </div>
           </div>
@@ -142,7 +158,10 @@ export function App(): React.ReactElement {
           <div
             key={b.id}
             className="bullet"
-            style={{ left: `${(b.x / WORLD_WIDTH) * 100}%`, top: b.y + 6 }}
+            style={{
+              left: `${(b.position.x / WORLD_WIDTH) * 100}%`,
+              top: b.position.y + 6,
+            }}
           />
         ))}
       </div>

@@ -6,11 +6,20 @@ export class GameViewProvider implements vscode.WebviewViewProvider {
 	constructor(private readonly extensionUri: vscode.Uri) {}
 
 	public resolveWebviewView(webviewView: vscode.WebviewView): void {
+		console.log('Idlewalker: resolveWebviewView called');
 		webviewView.webview.options = {
 			enableScripts: true,
 			localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'dist')],
 		};
 		webviewView.webview.html = this.getHtml(webviewView.webview);
+
+		webviewView.webview.onDidReceiveMessage((message) => {
+			if (message?.type === 'log') {
+				console.log('Idlewalker webview:', ...message.args);
+			} else if (message?.type === 'error') {
+				console.error('Idlewalker webview error:', ...message.args);
+			}
+		});
 	}
 
 	private getHtml(webview: vscode.Webview): string {
